@@ -1,0 +1,477 @@
+html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Demográfico: Coreia 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            touch-action: manipulation; /* Improves touch responsiveness */
+        }
+        .card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            will-change: transform;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .stat-value.positive { color: #10B981; }
+        .stat-value.negative { color: #EF4444; }
+        .disabled-card {
+            filter: grayscale(80%);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .progress-bar-fill {
+            transition: width 0.5s ease-in-out;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="w-full max-w-5xl mx-auto bg-white rounded-2xl shadow-xl p-4 sm:p-6 md:p-8">
+
+        <!-- Header -->
+        <header class="border-b border-gray-200 pb-4 mb-4 flex items-center justify-between gap-4">
+            <!-- Logo and Title -->
+            <div class="flex items-center gap-3">
+                <!-- SVG Logo -->
+                <svg class="w-12 h-12 flex-shrink-0" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="48" fill="#FFFFFF" stroke="#334155" stroke-width="4"/>
+                    <path d="M50,8 A42,42 0 0,1 50,92" fill="#CD2E3A"/>
+                    <path d="M50,8 A42,42 0 0,0 50,92" fill="#0047A0"/>
+                    <circle cx="50" cy="35" r="12" fill="white"/>
+                    <path d="M30 90 C 40 60, 60 60, 70 90" fill="white"/>
+                </svg>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">Desafio Demográfico</h1>
+                    <p class="text-sm text-gray-500 hidden sm:block">Coreia 2025</p>
+                </div>
+            </div>
+
+            <!-- Download Button -->
+            <div class="flex-shrink-0">
+                <button class="bg-slate-800 text-white font-semibold py-2 px-3 sm:px-4 rounded-lg flex items-center gap-2 hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span class="hidden md:inline text-sm">Baixar App</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Dashboard -->
+        <div id="stats-dashboard" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-6 text-center">
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-sm font-medium text-gray-500">Ano</p>
+                <p id="stat-year" class="text-xl font-bold text-blue-600">2025</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-sm font-medium text-gray-500">Orçamento</p>
+                <p id="stat-budget" class="text-xl font-bold text-green-600">₩500T</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg col-span-2 sm:col-span-1">
+                <p class="text-sm font-medium text-gray-500">Pop. Ativa</p>
+                <p id="stat-working-pop" class="text-xl font-bold text-gray-700">71%</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-sm font-medium text-gray-500">Pop. Idosa</p>
+                <p id="stat-elderly-pop" class="text-xl font-bold text-gray-700">19%</p>
+            </div>
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-sm font-medium text-gray-500">Natalidade</p>
+                <p id="stat-birth-rate" class="text-xl font-bold text-gray-700">0.72</p>
+            </div>
+        </div>
+        
+        <!-- Happiness Index -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium text-gray-600">Índice de Felicidade 😊</span>
+                <span id="happiness-value" class="text-sm font-bold text-blue-600">70%</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-4">
+                <div id="happiness-bar" class="bg-blue-500 h-4 rounded-full progress-bar-fill" style="width: 70%;"></div>
+            </div>
+        </div>
+
+        <!-- Event Section -->
+        <div id="event-section" class="mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded-r-lg">
+            <h2 class="text-lg font-bold text-yellow-800 mb-1">📢 Notícia Urgente!</h2>
+            <p id="event-title" class="text-yellow-700 font-semibold"></p>
+            <p id="event-description" class="text-sm text-yellow-700"></p>
+        </div>
+
+        <!-- Policy Section -->
+        <div id="policy-section" class="mb-4">
+            <h2 class="text-xl font-bold text-center mb-4 text-gray-700">Escolha uma Política para Implementar</h2>
+            <div id="policy-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Policy cards will be injected here by JS -->
+            </div>
+        </div>
+
+        <!-- Log Area -->
+        <div id="log-area" class="mt-6 p-3 bg-gray-50 rounded-lg h-24 overflow-y-auto text-sm text-gray-600 border">
+             <p class="font-semibold">Registro de Decisões:</p>
+             <!-- Log messages will be added here -->
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center transform transition-all scale-95 opacity-0">
+            <h2 id="modal-title" class="text-3xl font-bold mb-4">Fim de Jogo</h2>
+            <p id="modal-message" class="text-gray-600 mb-6">Sua jornada como ministro chegou ao fim.</p>
+            <p id="modal-final-stats" class="text-sm text-gray-500 mb-6"></p>
+            <button id="restart-button" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors">
+                Jogar Novamente
+            </button>
+        </div>
+    </div>
+    
+    <!-- Game Start Screen -->
+    <div id="start-screen" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center">
+            <h2 class="text-3xl font-bold mb-4">Bem-vindo, Ministro!</h2>
+            <p class="text-gray-600 mb-6">A Coreia do Sul enfrenta um de seus maiores desafios: uma população que envelhece rapidamente e uma taxa de natalidade em queda. Como Ministro do Bem-Estar, suas decisões nos próximos 50 anos definirão o futuro da nação. Equilibre o orçamento, mantenha a felicidade do povo e navegue por crises inesperadas. O futuro está em suas mãos.</p>
+            <button id="start-button" class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-700 transition-colors">
+                Aceitar o Desafio
+            </button>
+        </div>
+    </div>
+
+
+<script>
+const events = [
+    {
+        title: "Crise no Fundo de Pensão",
+        description: "Projeções mostram que o fundo de pensão nacional pode se esgotar em 20 anos se nada for feito. A pressão pública por uma solução é imensa.",
+        effect: { budget: -50, happiness: -5 }
+    },
+    {
+        title: "Custos de Saúde Disparam",
+        description: "Os custos com cuidados de saúde para idosos aumentaram 20% no último ano, sobrecarregando o sistema público e o orçamento nacional.",
+        effect: { budget: -40, happiness: -3 }
+    },
+    {
+        title: "Solidão entre Idosos se Torna Epidemia",
+        description: "Um relatório revela níveis alarmantes de isolamento e depressão entre a população idosa, impactando a felicidade geral da nação.",
+        effect: { happiness: -8 }
+    },
+    {
+        title: "Mercado de Trabalho Estagnado",
+        description: "A falta de jovens entrando no mercado de trabalho está dificultando a inovação e o crescimento econômico. Empresas pedem ação do governo.",
+        effect: { budget: -30, happiness: -4 }
+    },
+    {
+        title: "Crise Imobiliária em Seul",
+        description: "Os preços dos imóveis na capital atingiram um recorde, tornando impossível para os jovens casais comprarem uma casa e começarem uma família.",
+        effect: { happiness: -6, birth_rate: -0.05 }
+    },
+     {
+        title: "Robôs Cuidadores: O Futuro Chegou?",
+        description: "Uma startup coreana desenvolveu robôs avançados para assistência a idosos. É uma oportunidade de investimento que pode aliviar a escassez de cuidadores humanos.",
+        effect: { happiness: 2 } // Small positive bump for optimism
+    },
+    {
+        title: "Êxodo Rural se Intensifica",
+        description: "Jovens continuam a deixar áreas rurais em busca de oportunidades em Seul, deixando para trás uma população envelhecida e vilas fantasmas.",
+        effect: { happiness: -4, budget: -10 }
+    }
+];
+
+const policies = [
+    {
+        name: "Aumentar Idade da Aposentadoria",
+        description: "Eleva gradualmente a idade de aposentadoria de 65 para 68 anos.",
+        cost: 0,
+        effect: { budget: 80, happiness: -10, working_pop: 2 }
+    },
+    {
+        name: "Investir em Robótica de Cuidado",
+        description: "Financia P&D para robôs assistentes, reduzindo a necessidade de cuidadores humanos a longo prazo.",
+        cost: 60,
+        effect: { happiness: 5, elderly_pop: 1, budget: 10 } // Long-term budget positive
+    },
+    {
+        name: "Incentivos Fiscais para Filhos",
+        description: "Oferece generosos subsídios e deduções fiscais para famílias com dois ou mais filhos.",
+        cost: 100,
+        effect: { happiness: 7, birth_rate: 0.15, budget: -20 } // Budget hit but also boost
+    },
+    {
+        name: "Programa de Imigração Qualificada",
+        description: "Facilita a vinda de trabalhadores qualificados em áreas-chave para aumentar a força de trabalho.",
+        cost: 40,
+        effect: { working_pop: 4, happiness: -3, budget: 20 } // Social tension vs economic gain
+    },
+    {
+        name: "Construir Centros Comunitários para Idosos",
+        description: "Cria espaços para socialização e atividades, combatendo a solidão.",
+        cost: 70,
+        effect: { happiness: 12, budget: -10 }
+    },
+    {
+        name: "Reforma no Sistema de Pensões",
+        description: "Aumenta a contribuição dos trabalhadores e do governo para garantir a sustentabilidade do fundo.",
+        cost: 80,
+        effect: { budget: 100, happiness: -8 }
+    },
+    {
+        name: "Subsídio para Moradia Jovem",
+        description: "Cria um programa de financiamento imobiliário com juros baixos para jovens casais.",
+        cost: 120,
+        effect: { happiness: 8, birth_rate: 0.10 }
+    },
+    {
+        name: "Expandir Cobertura de Saúde Domiciliar",
+        description: "Aumenta o acesso a cuidados médicos e de enfermagem em casa para idosos.",
+        cost: 90,
+        effect: { happiness: 10, budget: -20 }
+    },
+     {
+        name: "Programa Nacional de Requalificação",
+        description: "Oferece treinamento para trabalhadores mais velhos se adaptarem a novas tecnologias e permanecerem no mercado de trabalho.",
+        cost: 50,
+        effect: { working_pop: 2, happiness: 4, budget: 15 }
+    }
+];
+
+let gameState;
+
+// UI Elements
+const UIElements = {
+    year: document.getElementById('stat-year'),
+    budget: document.getElementById('stat-budget'),
+    workingPop: document.getElementById('stat-working-pop'),
+    elderlyPop: document.getElementById('stat-elderly-pop'),
+    birthRate: document.getElementById('stat-birth-rate'),
+    happinessBar: document.getElementById('happiness-bar'),
+    happinessValue: document.getElementById('happiness-value'),
+    eventTitle: document.getElementById('event-title'),
+    eventDescription: document.getElementById('event-description'),
+    policyCardsContainer: document.getElementById('policy-cards'),
+    logArea: document.getElementById('log-area'),
+    modal: document.getElementById('modal'),
+    modalTitle: document.getElementById('modal-title'),
+    modalMessage: document.getElementById('modal-message'),
+    modalFinalStats: document.getElementById('modal-final-stats'),
+    restartButton: document.getElementById('restart-button'),
+    startButton: document.getElementById('start-button'),
+    startScreen: document.getElementById('start-screen'),
+};
+
+function initGame() {
+    gameState = {
+        year: 2025,
+        budget: 500, // in Trillions of Won
+        happiness: 70, // percentage
+        working_pop: 71, // percentage
+        elderly_pop: 19, // percentage
+        birth_rate: 0.72,
+        gameOver: false,
+    };
+    UIElements.modal.classList.add('hidden');
+    UIElements.modal.querySelector('div').classList.add('scale-95', 'opacity-0');
+    clearLogs();
+    addLog("O ano é 2025. Sua jornada começa.");
+    updateDisplay();
+    startTurn();
+}
+
+function updateDisplay() {
+    UIElements.year.textContent = gameState.year;
+    UIElements.budget.textContent = `₩${gameState.budget.toFixed(0)}T`;
+    UIElements.workingPop.textContent = `${gameState.working_pop.toFixed(1)}%`;
+    UIElements.elderlyPop.textContent = `${gameState.elderly_pop.toFixed(1)}%`;
+    UIElements.birthRate.textContent = gameState.birth_rate.toFixed(2);
+
+    UIElements.happinessBar.style.width = `${gameState.happiness}%`;
+    UIElements.happinessValue.textContent = `${gameState.happiness.toFixed(0)}%`;
+    
+    // Color coding for happiness
+    if (gameState.happiness < 30) {
+        UIElements.happinessBar.classList.remove('bg-blue-500', 'bg-yellow-500');
+        UIElements.happinessBar.classList.add('bg-red-500');
+    } else if (gameState.happiness < 50) {
+        UIElements.happinessBar.classList.remove('bg-blue-500', 'bg-red-500');
+        UIElements.happinessBar.classList.add('bg-yellow-500');
+    } else {
+        UIElements.happinessBar.classList.remove('bg-red-500', 'bg-yellow-500');
+        UIElements.happinessBar.classList.add('bg-blue-500');
+    }
+}
+
+function startTurn() {
+    if (gameState.gameOver) return;
+    
+    // Natural demographic progression every 5 years
+    gameState.year += 5;
+    gameState.elderly_pop += (2 - (gameState.birth_rate)); // Simplified aging model
+    gameState.working_pop -= (1.5 - gameState.birth_rate * 0.5);
+    gameState.budget += 20; // Simplified economic growth
+    gameState.happiness -= 2; // Base happiness decay from challenges
+
+    // Draw a random event
+    const event = events[Math.floor(Math.random() * events.length)];
+    UIElements.eventTitle.textContent = event.title;
+    UIElements.eventDescription.textContent = event.description;
+    
+    // Apply event effects
+    if (event.effect) {
+        applyEffects(event.effect, 'event');
+    }
+    
+    // Draw 3 random policies
+    drawPolicyCards();
+    
+    updateDisplay();
+    checkGameOver();
+}
+
+function drawPolicyCards() {
+    UIElements.policyCardsContainer.innerHTML = '';
+    const shuffledPolicies = [...policies].sort(() => 0.5 - Math.random());
+    const selectedPolicies = shuffledPolicies.slice(0, 3);
+
+    selectedPolicies.forEach(policy => {
+        const canAfford = gameState.budget >= policy.cost;
+        const card = document.createElement('div');
+        card.className = `card p-4 rounded-lg border cursor-pointer ${canAfford ? 'bg-white hover:border-blue-500' : 'disabled-card bg-gray-200'}`;
+        
+        let effectHtml = '';
+        for (const [key, value] of Object.entries(policy.effect)) {
+            const isPositive = (key === 'happiness' && value > 0) || (key === 'budget' && value > 0) || (key === 'working_pop' && value > 0) || (key === 'birth_rate' && value > 0);
+            const valueClass = value > 0 ? 'positive' : 'negative';
+            const sign = value > 0 ? '+' : '';
+            let unit = '';
+            if (key.includes('pop')) unit = '%';
+            if (key === 'budget') unit = 'T';
+            if (key === 'happiness') unit = '%';
+            
+            effectHtml += `<li class="text-sm"><span class="font-semibold">${capitalize(key.replace('_', ' '))}:</span> <span class="stat-value ${valueClass}">${sign}${value}${unit}</span></li>`;
+        }
+
+        card.innerHTML = `
+            <h3 class="font-bold text-md mb-2 text-gray-800">${policy.name}</h3>
+            <p class="text-sm text-gray-600 mb-3">${policy.description}</p>
+            <p class="text-md font-semibold mb-3">Custo: <span class="text-red-600">₩${policy.cost}T</span></p>
+            <ul class="list-disc list-inside space-y-1">${effectHtml}</ul>
+        `;
+
+        if (canAfford) {
+            card.onclick = () => selectPolicy(policy);
+        } else {
+            const cantAffordText = document.createElement('p');
+            cantAffordText.className = "text-center font-bold text-red-700 mt-2 text-sm";
+            cantAffordText.textContent = "Orçamento Insuficiente";
+            card.appendChild(cantAffordText);
+        }
+        
+        UIElements.policyCardsContainer.appendChild(card);
+    });
+}
+
+function selectPolicy(policy) {
+    if (gameState.budget < policy.cost) return;
+
+    // Apply policy cost and effects
+    gameState.budget -= policy.cost;
+    addLog(`Política '${policy.name}' implementada. Custo: ₩${policy.cost}T.`);
+    applyEffects(policy.effect, 'policy');
+    
+    // After policy selection, start the next turn
+    setTimeout(startTurn, 1000); // Wait a bit for the player to see the result
+}
+
+function applyEffects(effects, source) {
+    let logMsg = source === 'event' ? "Efeitos do evento: " : "Efeitos da política: ";
+    const effectParts = [];
+
+    for (const [key, value] of Object.entries(effects)) {
+        gameState[key] += value;
+        const sign = value > 0 ? '+' : '';
+        effectParts.push(`${capitalize(key.replace('_', ' '))} ${sign}${value.toFixed(2)}`);
+    }
+    
+    if(effectParts.length > 0) {
+      addLog(logMsg + effectParts.join(', ') + ".");
+    }
+    
+    // Clamp values
+    gameState.happiness = Math.max(0, Math.min(100, gameState.happiness));
+    gameState.working_pop = Math.max(0, gameState.working_pop);
+    gameState.elderly_pop = Math.max(0, gameState.elderly_pop);
+    gameState.birth_rate = Math.max(0, gameState.birth_rate);
+
+    updateDisplay();
+}
+
+function checkGameOver() {
+    if (gameState.gameOver) return;
+    let gameOverMessage = '';
+
+    if (gameState.year >= 2075) {
+        gameOverMessage = "Parabéns! Você navegou com sucesso por 50 anos de desafios demográficos. A Coreia do Sul prosperou sob sua liderança, encontrando um novo equilíbrio. Seu legado como um líder visionário está garantido!";
+        showGameOver("Vitória!", gameOverMessage);
+    } else if (gameState.budget < 0) {
+        gameOverMessage = `Sua gestão levou a nação à falência em ${gameState.year}. As políticas de alto custo sem retorno financeiro esgotaram os cofres do estado, causando uma crise econômica sem precedentes.`;
+        showGameOver("Fim de Jogo: Bancarrota", gameOverMessage);
+    } else if (gameState.happiness < 20) {
+        gameOverMessage = `A infelicidade e o descontentamento popular atingiram um ponto crítico em ${gameState.year}. A população perdeu a fé em sua liderança, resultando em instabilidade social e sua remoção do cargo.`;
+        showGameOver("Fim de Jogo: Revolta Popular", gameOverMessage);
+    } else if (gameState.working_pop < 40) {
+        gameOverMessage = `A força de trabalho encolheu para um nível insustentável em ${gameState.year}. Com poucos trabalhadores para sustentar a economia e a crescente população idosa, a nação entrou em colapso econômico.`;
+        showGameOver("Fim de Jogo: Colapso Econômico", gameOverMessage);
+    }
+}
+
+function showGameOver(title, message) {
+    gameState.gameOver = true;
+    UIElements.modalTitle.textContent = title;
+    UIElements.modalMessage.textContent = message;
+    UIElements.modalFinalStats.innerHTML = `
+        <strong>Ano Final:</strong> ${gameState.year} <br>
+        <strong>Orçamento Final:</strong> ₩${gameState.budget.toFixed(0)}T <br>
+        <strong>Felicidade Final:</strong> ${gameState.happiness.toFixed(0)}%
+    `;
+    UIElements.modal.classList.remove('hidden');
+    setTimeout(() => {
+        UIElements.modal.querySelector('div').classList.remove('scale-95', 'opacity-0');
+    }, 10);
+}
+
+// Utility Functions
+function capitalize(s) {
+    if (typeof s !== 'string') return ''
+    return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+function addLog(message) {
+    const p = document.createElement('p');
+    p.textContent = `[${gameState.year}] ${message}`;
+    UIElements.logArea.appendChild(p);
+    UIElements.logArea.scrollTop = UIElements.logArea.scrollHeight; // Auto-scroll
+}
+
+function clearLogs() {
+    UIElements.logArea.innerHTML = '<p class="font-semibold">Registro de Decisões:</p>';
+}
+
+// Event Listeners
+UIElements.restartButton.addEventListener('click', initGame);
+UIElements.startButton.addEventListener('click', () => {
+    UIElements.startScreen.style.display = 'none';
+    initGame();
+});
+
+</script>
+</body>
+</html>
+
